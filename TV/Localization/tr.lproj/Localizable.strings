@@ -72,6 +72,7 @@
 "Background colour" = "Arka plan rengi";
 "Background from artwork" = "Görselden arka plan";
 "Below zero plays the sound earlier, as for wireless headphones that lag behind the picture." = "Sıfırın altı, görüntüye göre geciken kablosuz kulaklıklar için sesi daha erken çalar.";
+"Binaural for headphones" = "Kulaklık için binaural";
 "Bitrate" = "Bit hızı";
 "Black" = "Siyah";
 "Blue" = "Mavi";
@@ -128,6 +129,7 @@
 "Donate" = "Bağış yap";
 "Earlier" = "Daha önce";
 "Ended" = "Bitti";
+"Ends at %@" = "Bitiş: %@";
 "Enter the code the other device shows to sign it in to this account." = "Diğer cihazı bu hesapla giriş yaptırmak için gösterdiği kodu gir.";
 "Episodes" = "Bölümler";
 "Evens out loud and quiet scenes, for listening at a low volume. Not for sound passed through." = "Düşük sesle dinlerken yüksek ve alçak sesli sahneleri dengeler. Doğrudan aktarılan sese uygulanmaz.";
@@ -273,6 +275,7 @@
 "Password for %@" = "%@ için şifre";
 "Password, and /PIN if the user has one" = "Şifre ve kullanıcının varsa /PIN'i";
 "Pink" = "Pembe";
+"Places 5.1, 7.1 and Atmos around you on any headphones instead of folding them to stereo. For headphones only, not speakers." = "5.1, 7.1 ve Atmos sesi stereoya indirmek yerine herhangi bir kulaklıkta etrafınıza yerleştirir. Yalnızca kulaklık içindir, hoparlör için değil.";
 "Play" = "Oynat";
 "Play %@" = "%@ oynat";
 "Play lists the versions to choose from, but resuming goes back to the version you were watching. Hold select on a title and choose Play straight away to start the first." = "Oynat seçebileceğin sürümleri listeler, ama devam etmek izlediğin sürüme döner. İlkini başlatmak için bir içerikte seçme tuşunu basılı tut ve Hemen oynat'ı seç.";
@@ -324,6 +327,7 @@
 "SDH, with sounds described" = "SDH, sesleri betimleyen altyazı";
 "Sans serif" = "Serifsiz";
 "Saved to your account, so the web app and your other devices use them too." = "Hesabına kaydedilir, böylece web uygulaması ve diğer cihazların da bunları kullanır.";
+"Screen margins" = "Ekran kenar boşlukları";
 "Search" = "Ara";
 "Search again" = "Yeniden ara";
 "Searching your addons…" = "Eklentilerin aranıyor…";
@@ -347,8 +351,10 @@
 "Show the clock" = "Saati göster";
 "Show time left" = "Kalan süreyi göster";
 "Shows" = "Diziler";
+"Shrinks the whole app towards the middle of the screen, for TVs and projectors that cut off its edges." = "Kenarları kesen televizyonlar ve projektörler için tüm uygulamayı ekranın ortasına doğru küçültür.";
 "Shuffle" = "Karıştır";
 "Sign in" = "Oturum aç";
+"Sign out" = "Oturumu kapat";
 "Signed in as" = "Giriş yapan";
 "Signed out. Sign in again." = "Oturum kapandı. Tekrar giriş yap.";
 "Signing in…" = "Giriş yapılıyor…";
@@ -471,6 +477,7 @@
 "What your speakers or receiver take. Surround sound with more is mixed down, with its dialogue kept in." = "Hoparlörlerinin veya alıcının desteklediği kanal sayısı. Daha fazla kanallı çevresel ses, diyaloglar korunarak bu sayıya indirilir.";
 "When a version has more than one kind of audio track, the first of these it has plays." = "Bir sürümde birden fazla ses parçası türü varsa bu listedeki ilk mevcut tür oynatılır.";
 "When a version has more than one subtitle in your language, the first of these it has shows. Commentary comes last." = "Bir sürümde tercih ettiğin dilde birden fazla altyazı varsa bu listedeki ilk mevcut tür gösterilir. Yorum altyazıları en sona bırakılır.";
+"Where every title's subtitles start. Below zero shows them earlier. The player's Timing panel still moves them while you watch." = "Her başlığın altyazılarının başladığı yer. Sıfırın altı onları daha erken gösterir. Oynatıcının Zamanlama paneli izlerken onları yine kaydırır.";
 "Where the app is made, and where to report a problem." = "Uygulamanın geliştirildiği ve sorun bildirebileceğin yer.";
 "White" = "Beyaz";
 "Who you are signed in as" = "Oturum açtığın hesap";

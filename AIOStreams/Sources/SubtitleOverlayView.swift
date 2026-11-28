@@ -1,5 +1,6 @@
 import AetherEngineFeatures
 import AVFoundation
+import Combine
 import UIKit
 
 /// The page's subtitle style, in the units mpv and libass share (sizes at a 720-line script).
@@ -51,7 +52,17 @@ struct SubtitleLook: Equatable {
 
 /// Draws the engine's subtitle cues over the video and beneath the page, against the source clock.
 final class SubtitleOverlayView: UIView {
-    var look = SubtitleLook() { didSet { if look != oldValue { setNeedsDisplay() } } }
+    var look = SubtitleLook() {
+        didSet {
+            guard look != oldValue else { return }
+            if look.forceStyle != oldValue.forceStyle, let engine = assEngine { chooseASS(engine) }
+            if look.scale != oldValue.scale || look.position != oldValue.position {
+                applyASSLayout()
+                renderASS()
+            }
+            setNeedsDisplay()
+        }
+    }
     /// Seconds the subtitles show later than the file says.
     var delay: Double = 0 { didSet { refresh() } }
     /// Off while the page's mini player or a menu covers the picture.
@@ -62,6 +73,19 @@ final class SubtitleOverlayView: UIView {
     private var cues: [SubtitleCue] = []
     private var time: Double = 0
     private var visible: [Int] = []
+
+    /// libass, while the active track is ASS or SSA and the page's style doesn't override it.
+    private var ass: AssRenderer?
+    private var assHeader: String?
+    private var assFrame: AssRenderer.Frame?
+    private var assScale: CGFloat = 1
+    private var assRendering = false
+    private var assWanted = false
+    private var assFonts: [FontAttachment] = []
+    private weak var assEngine: AetherEngine?
+    /// The active track's events are raw ASS lines (the engine keeps their markup for libass),
+    /// which, when the page's style overrides them, are drawn here as their words alone.
+    private var rawASS = false
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -75,17 +99,107 @@ final class SubtitleOverlayView: UIView {
 
     func setCues(_ cues: [SubtitleCue]) {
         self.cues = cues
+        ass?.feed(cues)
         refresh(force: true)
+        renderASS()
     }
 
     func setTime(_ seconds: Double) {
         time = seconds
-        refresh()
+        if ass != nil { renderASS() } else { refresh() }
     }
 
     func clear() {
         cues = []
+        assFrame = nil
         refresh(force: true)
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        renderASS()
+    }
+
+    // MARK: ASS and SSA through libass
+
+    /// Keeps libass on the active track while it's ASS or SSA, with the file's fonts.
+    func follow(_ engine: AetherEngine, into bag: inout Set<AnyCancellable>) {
+        assEngine = engine
+        Publishers.Merge3(
+            engine.$activeSubtitleTrackIndex.map { _ in () },
+            engine.$subtitleTracks.map { _ in () },
+            engine.$sidecarASSHeader.map { _ in () }
+        )
+        // After the change lands: a @Published sends before it stores.
+        .receive(on: DispatchQueue.main)
+        .sink { [weak self, weak engine] in
+            guard let self, let engine else { return }
+            self.chooseASS(engine)
+        }
+        .store(in: &bag)
+        engine.$fontAttachments
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] fonts in
+                self?.assFonts = fonts
+                self?.ass?.add(fonts: fonts)
+            }
+            .store(in: &bag)
+    }
+
+    private func chooseASS(_ engine: AetherEngine) {
+        let track = engine.subtitleTracks.first { $0.id == engine.activeSubtitleTrackIndex }
+        let styled = track.map { AssRenderer.handles(codec: $0.codec) } ?? false
+        rawASS = styled
+        let header = styled && !look.forceStyle ? (track?.assHeader ?? engine.sidecarASSHeader) : nil
+        guard header != assHeader else { return }
+        assHeader = header
+        assFrame = nil
+        if let header {
+            if ass == nil {
+                ass = AssRenderer()
+                ass?.add(fonts: assFonts)
+                applyASSLayout()
+            }
+            ass?.load(header: header)
+            ass?.feed(cues)
+        } else {
+            ass = nil
+        }
+        refresh(force: true)
+        renderASS()
+    }
+
+    /// The page's Size and Position on libass: its position is where the bottom line sits, as a
+    /// percent of the height from the top, and libass's runs from the bottom.
+    private func applyASSLayout() {
+        ass?.setLayout(scale: look.scale, position: 100 - look.position)
+    }
+
+    /// One frame at a time from libass, always for the latest time.
+    private func renderASS() {
+        guard let ass else { return }
+        guard !assRendering else {
+            assWanted = true
+            return
+        }
+        let video = videoRect
+        guard video.width > 0, video.height > 0 else { return }
+        let scale = window?.screen.scale ?? traitCollection.displayScale
+        assScale = scale
+        assRendering = true
+        let size = CGSize(width: (video.width * scale).rounded(), height: (video.height * scale).rounded())
+        ass.render(at: time - delay, size: size, video: videoSize) { [weak self] frame in
+            guard let self else { return }
+            self.assRendering = false
+            if frame?.image !== self.assFrame?.image {
+                self.assFrame = frame
+                self.setNeedsDisplay()
+            }
+            if self.assWanted {
+                self.assWanted = false
+                self.renderASS()
+            }
+        }
     }
 
     private var showing: [SubtitleCue] {
@@ -116,6 +230,18 @@ final class SubtitleOverlayView: UIView {
     }
 
     override func draw(_ rect: CGRect) {
+        if ass != nil {
+            // libass draws the whole frame, placed on the picture as the script asks.
+            if let frame = assFrame {
+                let video = videoRect
+                let at = CGRect(
+                    x: video.minX + frame.rect.minX / assScale, y: video.minY + frame.rect.minY / assScale,
+                    width: frame.rect.width / assScale, height: frame.rect.height / assScale
+                )
+                UIImage(cgImage: frame.image).draw(in: at)
+            }
+            return
+        }
         let cues = showing
         guard !cues.isEmpty, let context = UIGraphicsGetCurrentContext() else { return }
         let video = videoRect.intersection(bounds).isNull ? bounds : videoRect
@@ -131,7 +257,7 @@ final class SubtitleOverlayView: UIView {
                 drawImage(image, in: video, below: line, context: context)
             case .text(let raw):
                 // A file's ASS tags in plain text are its instructions, not its words.
-                let (text, alignment) = SubtitleTags.clean(raw)
+                let (text, alignment) = SubtitleTags.clean(rawASS ? AssRenderer.eventText(raw) : raw)
                 let string = attributed(runs: nil, text: text, height: shownVideo.height)
                 route(string, placement: cue.placement ?? alignment.map { SubtitleTextPlacement(alignment: $0, position: nil) },
                       bottom: &bottomStack, placed: &placed)
@@ -266,8 +392,13 @@ final class SubtitleOverlayView: UIView {
         let outline = outlineWidth(for: string)
         let inner = rect.insetBy(dx: outline, dy: outline)
         if look.box {
+            // Behind each line, hugging its text, as the web app's cue background and the Android
+            // app's caption background draw it, not one window round the whole cue.
             context.setFillColor(look.backColor.cgColor)
-            context.fill(rect.insetBy(dx: -outline * 2, dy: 0))
+            let pad = max(outline * 2, font(of: string) * 0.25)
+            for line in lineRects(string, width: inner.width) {
+                context.fill(line.offsetBy(dx: inner.minX, dy: inner.minY).insetBy(dx: -pad, dy: 0))
+            }
         }
         context.saveGState()
         if look.shadowSize > 0 {
@@ -277,15 +408,60 @@ final class SubtitleOverlayView: UIView {
         if outline > 0, !look.box {
             // The outline first, then the fill over it, as libass draws a border.
             let stroked = NSMutableAttributedString(attributedString: string)
+            let whole = NSRange(location: 0, length: stroked.length)
             stroked.addAttributes(
                 [.strokeColor: look.outlineColor, .strokeWidth: 200 * outline / max(font(of: string), 1)],
-                range: NSRange(location: 0, length: stroked.length)
+                range: whole
             )
+            // A styled file's dark text (a sign's black over a white border, whose border colour the
+            // cue doesn't carry) gets a light outline where the outline would be dark too, so it reads.
+            if look.outlineColor.luminance < 0.3 {
+                stroked.enumerateAttribute(.foregroundColor, in: whole) { value, range, _ in
+                    if let colour = value as? UIColor, colour.luminance < 0.3 {
+                        stroked.addAttribute(.strokeColor, value: UIColor.white, range: range)
+                    }
+                }
+            }
+            // Round joins, as libass strokes: a mitred join runs out into a spike at the sharp
+            // corners of letters such as M and N.
+            context.setLineJoin(.round)
+            context.setLineCap(.round)
             stroked.draw(with: inner, options: [.usesLineFragmentOrigin, .usesFontLeading], context: nil)
             context.setShadow(offset: .zero, blur: 0)
         }
         string.draw(with: inner, options: [.usesLineFragmentOrigin, .usesFontLeading], context: nil)
         context.restoreGState()
+    }
+
+    /// Where each laid-out line's text sits, alignment included, in the string's own box.
+    private func lineRects(_ string: NSAttributedString, width: CGFloat) -> [CGRect] {
+        let storage = NSTextStorage(attributedString: string)
+        let layout = NSLayoutManager()
+        layout.usesFontLeading = true
+        let container = NSTextContainer(size: CGSize(width: max(width, 1), height: .greatestFiniteMagnitude))
+        container.lineFragmentPadding = 0
+        layout.addTextContainer(container)
+        storage.addLayoutManager(layout)
+        var rects: [CGRect] = []
+        let text = string.string as NSString
+        layout.enumerateLineFragments(forGlyphRange: layout.glyphRange(for: container)) { fragment, _, _, glyphs, _ in
+            // The line's text without the break or spaces it ends on: a line break's glyph reaches to
+            // the end of the line, which stretched a short line's band to the cue's widest.
+            var characters = layout.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
+            while characters.length > 0,
+                  let scalar = UnicodeScalar(text.character(at: characters.location + characters.length - 1)),
+                  CharacterSet.whitespacesAndNewlines.contains(scalar) {
+                characters.length -= 1
+            }
+            guard characters.length > 0 else { return }
+            let visible = layout.glyphRange(forCharacterRange: characters, actualCharacterRange: nil)
+            // The glyphs' own bounds, so a centred line's band is centred, but the fragment's height,
+            // so the bands of a cue's lines meet.
+            let bounds = layout.boundingRect(forGlyphRange: visible, in: container)
+            guard bounds.width > 0 else { return }
+            rects.append(CGRect(x: bounds.minX, y: fragment.minY, width: bounds.width, height: fragment.height))
+        }
+        return rects
     }
 
     private func font(of string: NSAttributedString) -> CGFloat {
@@ -351,5 +527,14 @@ enum SubtitleTags {
         }
         // A tag at the start leaves the line's first space behind.
         while line.length > 0, line.string.first == " " { line.deleteCharacters(in: NSRange(location: 0, length: 1)) }
+    }
+}
+
+private extension UIColor {
+    /// Relative luminance, 0 for black to 1 for white.
+    var luminance: CGFloat {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        guard getRed(&r, green: &g, blue: &b, alpha: &a) else { return 1 }
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
     }
 }

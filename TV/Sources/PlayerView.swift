@@ -96,6 +96,7 @@ final class PlayerModel: ObservableObject {
     private let remember: (audio: Bool, subtitles: Bool)
     private let audioShaping: AudioShaping
     private let defaultAudioDelay: Double
+    private let defaultSubtitleDelay: Double
     /// Live TV's display matching: whether a channel switches the TV's frame rate, and its range.
     private let liveDisplay: (rate: Bool, range: Bool)
     /// Display criteria this player wrote itself, which it clears as it stops.
@@ -120,7 +121,7 @@ final class PlayerModel: ObservableObject {
 
     init(request: PlayRequest, client: JellyfinClient, tracks: TrackRules = TrackRules(), baseTracks: TrackRules = TrackRules(),
          remember: (audio: Bool, subtitles: Bool) = (true, true), audioShaping: AudioShaping = AudioShaping(),
-         audioDelay: Double = 0,
+         audioDelay: Double = 0, subtitleDelay: Double = 0,
          liveDisplay: (rate: Bool, range: Bool) = (true, true),
          look: SubtitleLook = SubtitleLook(), speakers: SpatialSpeakerLayout? = .l714, animeUpscaling: Bool = false, toneMapNits: Int = 0,
          userId: String? = nil, rules: PlayerRules = PlayerRules()) {
@@ -132,6 +133,7 @@ final class PlayerModel: ObservableObject {
         self.remember = remember
         self.audioShaping = audioShaping
         defaultAudioDelay = audioDelay
+        defaultSubtitleDelay = subtitleDelay
         self.liveDisplay = liveDisplay
         self.speakers = speakers
         self.animeUpscaling = animeUpscaling
@@ -196,6 +198,7 @@ final class PlayerModel: ObservableObject {
         engine.$activeAudioTrackIndex.sink { [weak self] in self?.activeAudio = $0 }.store(in: &bag)
         engine.$activeSubtitleTrackIndex.sink { [weak self] in self?.activeSubtitle = $0 }.store(in: &bag)
         engine.$subtitleCues.sink { [weak self] in self?.overlay.setCues($0) }.store(in: &bag)
+        overlay.follow(engine, into: &bag)
         engine.clock.$sourceTime.sink { [weak self] in self?.overlay.setTime($0) }.store(in: &bag)
         Publishers.CombineLatest(engine.$sourceVideoWidth, engine.$sourceVideoHeight)
             .sink { [weak self] width, height in
@@ -209,6 +212,10 @@ final class PlayerModel: ObservableObject {
     /// Read straight through, from byte 0 only: a catch-up programme, whose archive answers byte
     /// ranges with other bytes, or a source the engine found doing so. No seeking within it.
     private var sequential = false
+    /// Seek bar pictures past what the session holds and where the server has no trickplay, from
+    /// a reader of their own on the same source, as the official apps make theirs over a second
+    /// connection. Not for live or a source read straight through, which can't be read elsewhere.
+    private var frames: FrameExtractor?
 
     /// A programme a channel keeps, played from its start.
     private var isCatchUp: Bool {
@@ -225,6 +232,9 @@ final class PlayerModel: ObservableObject {
     func start() {
         guard loadTask == nil else { return }
         if isCatchUp, !isLive { sequential = true }
+        // A reader made for a source loaded before reads that source, not this one.
+        if let frames { Task { await frames.shutdown() } }
+        frames = nil
         guard let url = client.streamURL(itemId: request.item.id, source: request.source) else {
             failure = L("This version has no address to play.")
             return
@@ -265,6 +275,8 @@ final class PlayerModel: ObservableObject {
         }
         // Sound shaped as the Apple TV's settings ask, and its usual delay.
         options.audioShaping = audioShaping
+        // ASS and SSA events keep their markup, for libass to draw them as styled.
+        options.preserveASSMarkup = true
         options.audioDelaySeconds = defaultAudioDelay
         // TrueHD Atmos and DTS:X with their heights, rendered for the receiver's speakers and sent to it
         // as Dolby MAT (tvOS 26 and later); off, they play as their 7.1 channels.
@@ -285,6 +297,7 @@ final class PlayerModel: ObservableObject {
 
         // The engine is shared: a title starts at the usual delay, whatever the last one was set to.
         audioDelay = defaultAudioDelay
+        if defaultSubtitleDelay != 0 { setSubtitleDelay(defaultSubtitleDelay) }
         overview = request.item.overview
         Task { [weak self] in await self?.loadExtras() }
         AppLog.info("player", "load \(request.item.id) source=\(request.source.ownId) host=\(url.host ?? "?")")
@@ -409,7 +422,10 @@ final class PlayerModel: ObservableObject {
         if engine.supportsCacheBackedStills, let frame = await engine.scrubThumbnail(atSeconds: seconds, maxWidth: 480) {
             return frame
         }
-        return await trickplayPicture(at: seconds)
+        if let sheet = await trickplayPicture(at: seconds) { return sheet }
+        guard !isLive, !sequential, !stopped else { return nil }
+        if frames == nil { frames = engine.makeFrameExtractor() }
+        return await frames?.thumbnail(at: seconds, maxWidth: 480)
     }
 
     /// One thumbnail cut from the server's trickplay sheet that holds `seconds`.
@@ -862,6 +878,8 @@ final class PlayerModel: ObservableObject {
             Task { await client.fire("/Sessions/Playing/Stopped", body: payload) }
         }
         stopped = true
+        if let frames { Task { await frames.shutdown() } }
+        frames = nil
         bag.removeAll()
         overlay.clear()
         // The plain stop returns the TV to its default mode for the app's own screens.

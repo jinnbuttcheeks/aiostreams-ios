@@ -175,6 +175,10 @@ final class Preferences: ObservableObject {
     @Published var nightMode: Bool = UserDefaults.standard.bool(forKey: "audio.nightMode") {
         didSet { UserDefaults.standard.set(nightMode, forKey: "audio.nightMode") }
     }
+    /// Surround rendered for headphones (AirPods and the like on the Apple TV) rather than folded.
+    @Published var binaural: Bool = UserDefaults.standard.bool(forKey: "audio.binaural") {
+        didSet { UserDefaults.standard.set(binaural, forKey: "audio.binaural") }
+    }
     /// How fast playback runs while Select is held on the video: 1.5, 2 or 3.
     @Published var holdRate: Double = UserDefaults.standard.object(forKey: "controls.holdRate") as? Double ?? 2 {
         didSet { UserDefaults.standard.set(holdRate, forKey: "controls.holdRate") }
@@ -214,13 +218,18 @@ final class Preferences: ObservableObject {
     @Published var audioDelayMs: Int = UserDefaults.standard.integer(forKey: "audio.delayMs") {
         didSet { UserDefaults.standard.set(audioDelayMs, forKey: "audio.delayMs") }
     }
+    /// Milliseconds, -10000 to 10000; positive shows subtitles later. Where a title starts.
+    @Published var subtitleDelayMs: Int = UserDefaults.standard.integer(forKey: "subtitle.delayMs") {
+        didSet { UserDefaults.standard.set(subtitleDelayMs, forKey: "subtitle.delayMs") }
+    }
 
     /// What the engine shapes the sound with, for these settings.
     var audioShaping: AudioShaping {
         AudioShaping(
             maxChannels: ["stereo": 2, "5.1": 6, "7.1": 8][audioChannels],
             dialogueGainDB: Double(dialogueBoost),
-            compressor: nightMode ? .night : nil
+            compressor: nightMode ? .night : nil,
+            binaural: binaural
         )
     }
 
@@ -318,6 +327,13 @@ final class Preferences: ObservableObject {
     /// Back on Home asks for a second press before leaving the app. Kept on this Apple TV.
     @Published var preventAccidentalExit: Bool = UserDefaults.standard.object(forKey: "app.preventAccidentalExit") as? Bool ?? true {
         didSet { UserDefaults.standard.set(preventAccidentalExit, forKey: "app.preventAccidentalExit") }
+    }
+    /// Underscan: the percent of the screen's width and height left empty on each side, 0 to 6.
+    @Published var screenMargin: Int = UserDefaults.standard.integer(forKey: ScreenFit.key) {
+        didSet {
+            UserDefaults.standard.set(screenMargin, forKey: ScreenFit.key)
+            ScreenFit.apply()
+        }
     }
 
     /// Anime upscaling: anime plays through AetherEngine's line-art scaler. Kept on this Apple TV, as
@@ -602,6 +618,8 @@ struct SettingsView: View {
                 note(L("Raises the centre channel, where surround sound puts dialogue. Not for sound passed through."))
                 row(L("Night mode"), value: prefs.nightMode ? L("On") : L("Off")) { prefs.nightMode.toggle() }
                 note(L("Evens out loud and quiet scenes, for listening at a low volume. Not for sound passed through."))
+                row(L("Binaural for headphones"), value: prefs.binaural ? L("On") : L("Off")) { prefs.binaural.toggle() }
+                note(L("Places 5.1, 7.1 and Atmos around you on any headphones instead of folding them to stereo. For headphones only, not speakers."))
                 row(L("Delay: %@", delayName(prefs.audioDelayMs)), value: "") {
                     chooser = Chooser(title: L("Delay: %@", delayName(prefs.audioDelayMs)),
                                       options: stride(from: -1000, through: 1000, by: 50).map { (delayName($0), String($0)) },
@@ -646,6 +664,12 @@ struct SettingsView: View {
                 }
                 configToggle(L("Remember picks per show"), key: "RememberSubtitleSelections", on: prefs.rememberSubtitles)
                 note(L("Subtitles you pick or turn off while watching a show stay that way for its other episodes. Picking what the settings above would show forgets it."))
+                row(L("Delay: %@", secondsName(prefs.subtitleDelayMs)), value: "") {
+                    chooser = Chooser(title: L("Delay: %@", secondsName(prefs.subtitleDelayMs)),
+                                      options: stride(from: -10000, through: 10000, by: 100).map { (secondsName($0), String($0)) },
+                                      current: String(prefs.subtitleDelayMs)) { prefs.subtitleDelayMs = Int($0) ?? 0 }
+                }
+                note(L("Where every title's subtitles start. Below zero shows them earlier. The player's Timing panel still moves them while you watch."))
             }
             section(L("Subtitle style"), note: L("The same style as the web app's, on every device you sign in to.")) {
                 synced(L("Size"), key: "subtitleSize", fallback: "normal",
@@ -693,6 +717,12 @@ struct SettingsView: View {
                 note(prefs.preventAccidentalExit
                     ? L("Back on Home shows “Press Back again to leave”, and only a second press leaves the app.")
                     : L("Back on Home leaves the app straight away."))
+                row(L("Screen margins"), value: prefs.screenMargin == 0 ? L("Off") : "\(prefs.screenMargin)%") {
+                    chooser = Chooser(title: L("Screen margins"),
+                                      options: (0...6).map { ($0 == 0 ? L("Off") : "\($0)%", String($0)) },
+                                      current: String(prefs.screenMargin)) { prefs.screenMargin = Int($0) ?? 0 }
+                }
+                note(L("Shrinks the whole app towards the middle of the screen, for TVs and projectors that cut off its edges."))
             }
             // The web app's Language card: its language and clock, synced.
             section(L("Language"), note: L("Titles, synopses and version names stay in the language the server sends.")) {
@@ -779,7 +809,8 @@ struct SettingsView: View {
                 }
                 note(L("Also when you come back to it after half an hour. Whoever was watching carries on without their PIN."))
                 HStack(spacing: Theme.px(8)) {
-                    Button(L("Switch user")) { session.signOut() }.buttonStyle(SoftPillStyle())
+                    Button(L("Switch user")) { session.ask() }.buttonStyle(SoftPillStyle())
+                    Button(L("Sign out")) { session.signOut() }.buttonStyle(SoftPillStyle())
                     Button(L("Change server")) { session.forgetServer() }.buttonStyle(SoftPillStyle())
                 }
                 .padding(.top, Theme.px(4))
@@ -1075,6 +1106,10 @@ struct SettingsView: View {
     private func nitsName(_ nits: Int) -> String { nits == 0 ? L("Off") : L("%@ nits", String(nits)) }
 
     private func boostName(_ db: Int) -> String { db == 0 ? L("Off") : L("+%@ dB", String(db)) }
+
+    private func secondsName(_ ms: Int) -> String {
+        ms == 0 ? L("In sync") : String(format: "%+.1f s", Double(ms) / 1000)
+    }
 
     private func delayName(_ ms: Int) -> String {
         ms == 0 ? L("In sync") : ms > 0 ? L("+%@ ms", String(ms)) : L("−%@ ms", String(-ms))

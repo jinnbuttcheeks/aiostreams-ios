@@ -72,6 +72,7 @@
 "Background colour" = "Χρώμα φόντου";
 "Background from artwork" = "Εικόνα τίτλου ως φόντο";
 "Below zero plays the sound earlier, as for wireless headphones that lag behind the picture." = "Οι αρνητικές τιμές αναπαράγουν τον ήχο νωρίτερα, για παράδειγμα όταν τα ασύρματα ακουστικά έχουν καθυστέρηση σε σχέση με την εικόνα.";
+"Binaural for headphones" = "Binaural για ακουστικά";
 "Bitrate" = "Ρυθμός bit";
 "Black" = "Μαύρο";
 "Blue" = "Μπλε";
@@ -128,6 +129,7 @@
 "Donate" = "Δωρεά";
 "Earlier" = "Νωρίτερα";
 "Ended" = "Ολοκληρώθηκε";
+"Ends at %@" = "Τελειώνει στις %@";
 "Enter the code the other device shows to sign it in to this account." = "Πληκτρολόγησε τον κωδικό που δείχνει η άλλη συσκευή για να συνδεθεί σε αυτόν τον λογαριασμό.";
 "Episodes" = "Επεισόδια";
 "Evens out loud and quiet scenes, for listening at a low volume. Not for sound passed through." = "Εξισορροπεί τις δυνατές και τις ήσυχες σκηνές, για ακρόαση σε χαμηλή ένταση. Δεν εφαρμόζεται στον ήχο που μεταβιβάζεται απευθείας.";
@@ -273,6 +275,7 @@
 "Password for %@" = "Κωδικός πρόσβασης για %@";
 "Password, and /PIN if the user has one" = "Κωδικός πρόσβασης, και /PIN αν ο χρήστης έχει";
 "Pink" = "Ροζ";
+"Places 5.1, 7.1 and Atmos around you on any headphones instead of folding them to stereo. For headphones only, not speakers." = "Τοποθετεί τον ήχο 5.1, 7.1 και Atmos γύρω σας σε οποιαδήποτε ακουστικά αντί να τον συμπτύσσει σε στερεοφωνικό. Μόνο για ακουστικά, όχι για ηχεία.";
 "Play" = "Αναπαραγωγή";
 "Play %@" = "Αναπαραγωγή %@";
 "Play lists the versions to choose from, but resuming goes back to the version you were watching. Hold select on a title and choose Play straight away to start the first." = "Η αναπαραγωγή εμφανίζει τις εκδόσεις για επιλογή, αλλά η συνέχιση επιστρέφει στην έκδοση που έβλεπες. Κράτα πατημένο το κουμπί επιλογής σε έναν τίτλο και διάλεξε «Άμεση αναπαραγωγή» για να ξεκινήσει η πρώτη.";
@@ -324,6 +327,7 @@
 "SDH, with sounds described" = "SDH, με περιγραφή ήχων";
 "Sans serif" = "Χωρίς πατούρες";
 "Saved to your account, so the web app and your other devices use them too." = "Αποθηκεύονται στον λογαριασμό σου, ώστε να τις χρησιμοποιούν και η εφαρμογή web και οι άλλες συσκευές σου.";
+"Screen margins" = "Περιθώρια οθόνης";
 "Search" = "Αναζήτηση";
 "Search again" = "Νέα αναζήτηση";
 "Searching your addons…" = "Αναζήτηση στα πρόσθετά σου…";
@@ -347,8 +351,10 @@
 "Show the clock" = "Εμφάνιση ρολογιού";
 "Show time left" = "Εμφάνιση χρόνου που απομένει";
 "Shows" = "Σειρές";
+"Shrinks the whole app towards the middle of the screen, for TVs and projectors that cut off its edges." = "Σμικρύνει όλη την εφαρμογή προς το κέντρο της οθόνης, για τηλεοράσεις και προβολείς που κόβουν τις άκρες της.";
 "Shuffle" = "Τυχαία σειρά";
 "Sign in" = "Σύνδεση";
+"Sign out" = "Αποσύνδεση";
 "Signed in as" = "Συνδεδεμένος ως";
 "Signed out. Sign in again." = "Αποσυνδέθηκες. Συνδέσου ξανά.";
 "Signing in…" = "Σύνδεση…";
@@ -471,6 +477,7 @@
 "What your speakers or receiver take. Surround sound with more is mixed down, with its dialogue kept in." = "Τι υποστηρίζουν τα ηχεία ή ο ενισχυτής σου. Ο περιβάλλων ήχος με περισσότερα κανάλια μετατρέπεται σε λιγότερα, διατηρώντας τους διαλόγους.";
 "When a version has more than one kind of audio track, the first of these it has plays." = "Όταν μια έκδοση διαθέτει περισσότερους από έναν τύπους κομματιού ήχου, αναπαράγεται ο πρώτος διαθέσιμος από αυτή τη λίστα.";
 "When a version has more than one subtitle in your language, the first of these it has shows. Commentary comes last." = "Όταν μια έκδοση διαθέτει περισσότερους από έναν υπότιτλους στη γλώσσα σου, εμφανίζεται ο πρώτος διαθέσιμος από αυτή τη λίστα. Ο σχολιασμός έρχεται τελευταίος.";
+"Where every title's subtitles start. Below zero shows them earlier. The player's Timing panel still moves them while you watch." = "Πού ξεκινούν οι υπότιτλοι κάθε τίτλου. Κάτω από το μηδέν εμφανίζονται νωρίτερα. Ο πίνακας Συγχρονισμός του προγράμματος αναπαραγωγής τούς μετακινεί ακόμα ενώ παρακολουθείτε.";
 "Where the app is made, and where to report a problem." = "Πού αναπτύσσεται η εφαρμογή και πού μπορείς να αναφέρεις ένα πρόβλημα.";
 "White" = "Λευκό";
 "Who you are signed in as" = "Ο χρήστης με τον οποίο έχεις συνδεθεί";

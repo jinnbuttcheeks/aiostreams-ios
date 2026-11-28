@@ -37,7 +37,9 @@ struct AIOStreamsTVApp: App {
             .onOpenURL { DeepLink.open($0) }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .background { session.left() } else if phase == .active { session.returned() }
+                if phase == .active { ScreenFit.apply() }
             }
+            .onAppear { ScreenFit.apply() }
             .tint(Theme.ring)
         }
     }
@@ -176,18 +178,25 @@ struct SignInView: View {
                 .font(Theme.font(Theme.xl2, .semibold))
                 .foregroundStyle(Theme.gray200)
             if !users.isEmpty {
-                HStack(spacing: Theme.px(40)) {
-                    ForEach(users) { user in
-                        Button {
-                            // Asked who's watching, whoever was carries on as they were.
-                            if session.asking && user.id == session.userId { session.carryOn(); return }
-                            name = user.name ?? ""
-                            password = ""
-                            if user.hasPassword == false { signIn() } else { mode = .password(user) }
-                        } label: {
-                            UserAvatar(user: user, url: avatarURL(user))
+                // Five to a row, as the web app lays out a long list; past two rows they scroll.
+                let rows = stride(from: 0, to: users.count, by: Self.perRow).map {
+                    Array(users[$0..<min($0 + Self.perRow, users.count)])
+                }
+                let grid = VStack(spacing: Theme.px(28)) {
+                    ForEach(rows.indices, id: \.self) { row in
+                        HStack(spacing: Theme.px(40)) {
+                            ForEach(rows[row]) { user in avatarButton(user) }
                         }
-                        .buttonStyle(AvatarStyle())
+                    }
+                }
+                .padding(.vertical, Theme.px(12))
+                Group {
+                    if rows.count > 2 {
+                        ScrollView { grid.frame(maxWidth: .infinity) }
+                            .scrollClipDisabled()
+                            .frame(maxHeight: Theme.px(310))
+                    } else {
+                        grid
                     }
                 }
                 .focusSection()
@@ -203,6 +212,24 @@ struct SignInView: View {
             .padding(.top, Theme.px(8))
             .focusSection()
         }
+    }
+
+    private static let perRow = 5
+
+    private func avatarButton(_ user: PublicUser) -> some View {
+        Button {
+            // Asked who's watching, whoever was carries on as they were.
+            if session.asking && user.id == session.userId { session.carryOn(); return }
+            name = user.name ?? ""
+            password = ""
+            // Signed in already: another profile is entered through this session, which needs
+            // no password, only a PIN where the profile has one.
+            if session.asking { switchProfile(user); return }
+            if user.hasPassword == false { signIn() } else { mode = .password(user) }
+        } label: {
+            UserAvatar(user: user, url: avatarURL(user))
+        }
+        .buttonStyle(AvatarStyle())
     }
 
     private func passwordForm(_ user: PublicUser) -> some View {
@@ -318,11 +345,48 @@ struct SignInView: View {
         }
     }
 
-    private func signIn() {
-        guard let client = session.client, !working, !name.isEmpty else { return }
+    /// The web app's profile switch: a token for `user` from the session this Apple TV has. A
+    /// profile with a PIN refuses it without one, so its form asks, and the form's answer is
+    /// tried this way first (`signIn`). A server that can't switch this way leaves the password.
+    private func switchProfile(_ user: PublicUser) {
+        guard let client = session.client, client.token != nil, !working else {
+            mode = .password(user)
+            return
+        }
         working = true
         error = nil
         Task {
+            if let result = await profileToken(client, user.id, pin: nil) {
+                session.signIn(result)
+            } else {
+                mode = .password(user)
+            }
+            working = false
+        }
+    }
+
+    private func profileToken(_ client: JellyfinClient, _ userId: String, pin: String?) async -> AuthResult? {
+        guard client.token != nil else { return nil }
+        var body: [String: Any] = ["UserId": userId]
+        if let pin, !pin.isEmpty { body["Pw"] = pin }
+        return try? await client.post("/AIOStreams/Token", body: body) as AuthResult
+    }
+
+    private func signIn() {
+        guard let client = session.client, !working, !name.isEmpty else { return }
+        // Asked who's watching while signed in: the PIN through this session first.
+        var asked: String?
+        if session.asking, case .password(let user) = mode { asked = user.id }
+        let switching = asked
+        working = true
+        error = nil
+        Task {
+            if let switching, let result = await profileToken(client, switching, pin: password) {
+                poll?.cancel()
+                session.signIn(result)
+                working = false
+                return
+            }
             do {
                 let result: AuthResult = try await client.post(
                     "/Users/AuthenticateByName",

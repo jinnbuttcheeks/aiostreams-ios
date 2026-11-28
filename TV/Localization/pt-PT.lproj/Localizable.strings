@@ -72,6 +72,7 @@
 "Background colour" = "Cor do fundo";
 "Background from artwork" = "Fundo a partir da arte";
 "Below zero plays the sound earlier, as for wireless headphones that lag behind the picture." = "Abaixo de zero, o som toca mais cedo, como nos auscultadores sem fios que ficam atrasados em relação à imagem.";
+"Binaural for headphones" = "Binaural para auscultadores";
 "Bitrate" = "Taxa de bits";
 "Black" = "Preto";
 "Blue" = "Azul";
@@ -128,6 +129,7 @@
 "Donate" = "Fazer um donativo";
 "Earlier" = "Antes";
 "Ended" = "Terminada";
+"Ends at %@" = "Termina às %@";
 "Enter the code the other device shows to sign it in to this account." = "Introduza o código que o outro dispositivo mostra para iniciar sessão nesta conta.";
 "Episodes" = "Episódios";
 "Evens out loud and quiet scenes, for listening at a low volume. Not for sound passed through." = "Equilibra as cenas altas e baixas, para ouvir com o volume baixo. Não se aplica ao som enviado diretamente (passthrough).";
@@ -273,6 +275,7 @@
 "Password for %@" = "Palavra-passe de %@";
 "Password, and /PIN if the user has one" = "Palavra-passe, e /PIN se o utilizador tiver um";
 "Pink" = "Rosa";
+"Places 5.1, 7.1 and Atmos around you on any headphones instead of folding them to stereo. For headphones only, not speakers." = "Coloca o som 5.1, 7.1 e Atmos à sua volta em quaisquer auscultadores em vez de o reduzir a estéreo. Apenas para auscultadores, não para colunas.";
 "Play" = "Reproduzir";
 "Play %@" = "Reproduzir %@";
 "Play lists the versions to choose from, but resuming goes back to the version you were watching. Hold select on a title and choose Play straight away to start the first." = "Reproduzir lista as versões para escolher, mas retomar volta à versão que estava a ver. Mantenha premido selecionar num título e escolha Reproduzir de imediato para iniciar a primeira.";
@@ -324,6 +327,7 @@
 "SDH, with sounds described" = "SDH, com os sons descritos";
 "Sans serif" = "Sem serifa";
 "Saved to your account, so the web app and your other devices use them too." = "Guardadas na sua conta, para que a app web e os seus outros dispositivos também as usem.";
+"Screen margins" = "Margens do ecrã";
 "Search" = "Pesquisar";
 "Search again" = "Pesquisar novamente";
 "Searching your addons…" = "A procurar nos seus addons…";
@@ -347,8 +351,10 @@
 "Show the clock" = "Mostrar o relógio";
 "Show time left" = "Mostrar tempo restante";
 "Shows" = "Séries";
+"Shrinks the whole app towards the middle of the screen, for TVs and projectors that cut off its edges." = "Reduz toda a app em direção ao centro do ecrã, para televisores e projetores que cortam as margens.";
 "Shuffle" = "Modo aleatório";
 "Sign in" = "Iniciar sessão";
+"Sign out" = "Terminar sessão";
 "Signed in as" = "Sessão iniciada como";
 "Signed out. Sign in again." = "Sessão terminada. Inicie sessão novamente.";
 "Signing in…" = "A iniciar sessão…";
@@ -471,6 +477,7 @@
 "What your speakers or receiver take. Surround sound with more is mixed down, with its dialogue kept in." = "O que as suas colunas ou recetor aceitam. O som surround com mais canais é misturado para menos, mantendo os diálogos.";
 "When a version has more than one kind of audio track, the first of these it has plays." = "Quando uma versão tem mais do que um tipo de faixa de áudio, é reproduzida a primeira destas que tiver.";
 "When a version has more than one subtitle in your language, the first of these it has shows. Commentary comes last." = "Quando uma versão tem mais do que uma legenda no seu idioma, aparece a primeira destas que tiver. Os comentários ficam em último.";
+"Where every title's subtitles start. Below zero shows them earlier. The player's Timing panel still moves them while you watch." = "Onde as legendas de cada título começam. Abaixo de zero, aparecem mais cedo. O painel Sincronização do leitor continua a ajustá-las enquanto vê.";
 "Where the app is made, and where to report a problem." = "Onde a app é desenvolvida e onde comunicar um problema.";
 "White" = "Branco";
 "Who you are signed in as" = "A conta com que iniciou sessão";

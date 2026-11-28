@@ -72,6 +72,7 @@
 "Background colour" = "Kolor tła";
 "Background from artwork" = "Tło z grafiki";
 "Below zero plays the sound earlier, as for wireless headphones that lag behind the picture." = "Wartości poniżej zera odtwarzają dźwięk wcześniej, przydatne dla opóźnień dźwięku względem obrazu wynikających z używania słuchawek bezprzewodowych.";
+"Binaural for headphones" = "Dźwięk binauralny na słuchawki";
 "Bitrate" = "Przepływność";
 "Black" = "Czarny";
 "Blue" = "Niebieski";
@@ -128,6 +129,7 @@
 "Donate" = "Wsparcie";
 "Earlier" = "Wcześniej";
 "Ended" = "Zakończony";
+"Ends at %@" = "Koniec o %@";
 "Enter the code the other device shows to sign it in to this account." = "Wpisz kod wyświetlany na drugim urządzeniu, aby zalogować je na to konto.";
 "Episodes" = "Odcinki";
 "Evens out loud and quiet scenes, for listening at a low volume. Not for sound passed through." = "Wyrównuje głośne i ciche sceny, ułatwiając słuchanie przy niskiej głośności. Nie działa przy przekazywaniu dźwięku (passthrough).";
@@ -273,6 +275,7 @@
 "Password for %@" = "Hasło dla %@";
 "Password, and /PIN if the user has one" = "Hasło i /PIN, jeśli użytkownik go ma";
 "Pink" = "Różowy";
+"Places 5.1, 7.1 and Atmos around you on any headphones instead of folding them to stereo. For headphones only, not speakers." = "Rozmieszcza dźwięk 5.1, 7.1 i Atmos wokół ciebie na dowolnych słuchawkach zamiast łączyć go do stereo. Tylko dla słuchawek, nie głośników.";
 "Play" = "Odtwórz";
 "Play %@" = "Odtwórz %@";
 "Play lists the versions to choose from, but resuming goes back to the version you were watching. Hold select on a title and choose Play straight away to start the first." = "Odtwórz pokazuje listę wersji do wyboru, ale wznowienie wraca do wersji, którą oglądałeś. Przytrzymaj wybór na tytule i wybierz Odtwórz od razu, aby uruchomić pierwszą.";
@@ -324,6 +327,7 @@
 "SDH, with sounds described" = "SDH, z opisem dźwięków (dla niesłyszących)";
 "Sans serif" = "Bezszeryfowa (Sans serif)";
 "Saved to your account, so the web app and your other devices use them too." = "Zapisywane na Twoim koncie, więc aplikacja webowa i inne Twoje urządzenia też z nich korzystają.";
+"Screen margins" = "Marginesy ekranu";
 "Search" = "Szukaj";
 "Search again" = "Szukaj ponownie";
 "Searching your addons…" = "Przeszukiwanie Twoich addonów…";
@@ -347,8 +351,10 @@
 "Show the clock" = "Pokazuj zegar";
 "Show time left" = "Pokazuj pozostały czas";
 "Shows" = "Seriale";
+"Shrinks the whole app towards the middle of the screen, for TVs and projectors that cut off its edges." = "Zmniejsza całą aplikację w stronę środka ekranu, dla telewizorów i projektorów, które obcinają jego krawędzie.";
 "Shuffle" = "Odtwarzaj losowo";
 "Sign in" = "Zaloguj się";
+"Sign out" = "Wyloguj się";
 "Signed in as" = "Zalogowano jako";
 "Signed out. Sign in again." = "Wylogowano. Zaloguj się ponownie.";
 "Signing in…" = "Logowanie…";
@@ -471,6 +477,7 @@
 "What your speakers or receiver take. Surround sound with more is mixed down, with its dialogue kept in." = "Co biorą Twoje głośniki lub odbiornik. Dźwięk przestrzenny z większą liczbą kanałów jest miksowany w dół z zachowaniem dialogów.";
 "When a version has more than one kind of audio track, the first of these it has plays." = "Gdy wersja zawiera więcej niż jeden rodzaj ścieżki dźwiękowej, odtwarzana jest pierwsza pasująca z tej listy.";
 "When a version has more than one subtitle in your language, the first of these it has shows. Commentary comes last." = "Gdy wersja ma więcej niż jedną ścieżkę napisów w Twoim języku, wyświetlana jest pierwsza pasująca z tej listy. Napisy z komentarzem są brane pod uwagę na końcu.";
+"Where every title's subtitles start. Below zero shows them earlier. The player's Timing panel still moves them while you watch." = "Od którego miejsca zaczynają się napisy każdego tytułu. Poniżej zera pojawiają się wcześniej. Panel Synchronizacja w odtwarzaczu nadal je przesuwa podczas oglądania.";
 "Where the app is made, and where to report a problem." = "Gdzie powstaje aplikacja i gdzie można zgłosić problem.";
 "White" = "Biały";
 "Who you are signed in as" = "Jako kto jesteś zalogowany";

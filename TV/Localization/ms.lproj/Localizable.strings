@@ -72,6 +72,7 @@
 "Background colour" = "Warna latar belakang";
 "Background from artwork" = "Latar belakang daripada karya seni";
 "Below zero plays the sound earlier, as for wireless headphones that lag behind the picture." = "Nilai bawah kosong memainkan bunyi lebih awal, sesuai untuk fon kepala tanpa wayar yang mengalami lengah masa.";
+"Binaural for headphones" = "Binaural untuk fon kepala";
 "Bitrate" = "Kadar bit";
 "Black" = "Hitam";
 "Blue" = "Biru";
@@ -128,6 +129,7 @@
 "Donate" = "Derma";
 "Earlier" = "Lebih awal";
 "Ended" = "Tamat";
+"Ends at %@" = "Tamat pada %@";
 "Enter the code the other device shows to sign it in to this account." = "Masukkan kod yang dipaparkan oleh peranti lain untuk melog masuknya ke akaun ini.";
 "Episodes" = "Episod";
 "Evens out loud and quiet scenes, for listening at a low volume. Not for sound passed through." = "Menseimbangkan babak kuat dan perlahan, untuk pendengaran pada kelantangan rendah.";
@@ -273,6 +275,7 @@
 "Password for %@" = "Kata laluan untuk %@";
 "Password, and /PIN if the user has one" = "Kata laluan, dan /PIN jika pengguna mempunyainya";
 "Pink" = "Merah Jambu";
+"Places 5.1, 7.1 and Atmos around you on any headphones instead of folding them to stereo. For headphones only, not speakers." = "Meletakkan bunyi 5.1, 7.1 dan Atmos di sekeliling anda pada mana-mana fon kepala dan bukannya menggabungkannya kepada stereo. Untuk fon kepala sahaja, bukan pembesar suara.";
 "Play" = "Main";
 "Play %@" = "Main %@";
 "Play lists the versions to choose from, but resuming goes back to the version you were watching. Hold select on a title and choose Play straight away to start the first." = "Main menyenaraikan versi untuk dipilih, tetapi menyambung kembali ke versi yang anda tonton. Tahan pilih pada tajuk dan pilih Main serta-merta untuk memulakan yang pertama.";
@@ -324,6 +327,7 @@
 "SDH, with sounds described" = "SDH, dengan penerangan bunyi";
 "Sans serif" = "Sans serif";
 "Saved to your account, so the web app and your other devices use them too." = "Disimpan pada akaun anda, supaya apl web dan peranti anda yang lain turut menggunakannya.";
+"Screen margins" = "Margin skrin";
 "Search" = "Cari";
 "Search again" = "Cari lagi";
 "Searching your addons…" = "Mencari addon anda…";
@@ -347,8 +351,10 @@
 "Show the clock" = "Tunjukkan jam";
 "Show time left" = "Tunjuk masa baki";
 "Shows" = "Rancangan";
+"Shrinks the whole app towards the middle of the screen, for TVs and projectors that cut off its edges." = "Mengecilkan seluruh apl ke tengah skrin, untuk TV dan projektor yang memotong tepinya.";
 "Shuffle" = "Rawak";
 "Sign in" = "Log masuk";
+"Sign out" = "Log keluar";
 "Signed in as" = "Log masuk sebagai";
 "Signed out. Sign in again." = "Telah log keluar. Log masuk semula.";
 "Signing in…" = "Log masuk…";
@@ -471,6 +477,7 @@
 "What your speakers or receiver take. Surround sound with more is mixed down, with its dialogue kept in." = "Kapasiti pembesar suara atau penerima anda.";
 "When a version has more than one kind of audio track, the first of these it has plays." = "Apabila sesuatu versi mempunyai lebih daripada satu jenis trek audio, trek pertama yang sepadan akan dimainkan.";
 "When a version has more than one subtitle in your language, the first of these it has shows. Commentary comes last." = "Apabila sesuatu versi mempunyai lebih daripada satu sarikata dalam bahasa anda, sarikata pertama yang sepadan akan dipaparkan.";
+"Where every title's subtitles start. Below zero shows them earlier. The player's Timing panel still moves them while you watch." = "Titik mula sari kata setiap tajuk. Di bawah sifar memaparkannya lebih awal. Panel Masa dalam pemain masih boleh mengalihkannya semasa menonton.";
 "Where the app is made, and where to report a problem." = "Tempat aplikasi ini dihasilkan, dan tempat untuk melaporkan masalah.";
 "White" = "Putih";
 "Who you are signed in as" = "Identiti anda yang sedang log masuk";
