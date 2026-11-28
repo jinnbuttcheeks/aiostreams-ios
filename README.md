@@ -84,7 +84,7 @@ It's kept on the `altstore` branch, updated once each release's IPAs are attache
 **Apple TV sideloaders (ATVLoadly, FlareStore).** Add this source for the Apple TV app, in the same format, listing every release's tvOS IPA:
 
 ```
-https://raw.githubusercontent.com/wizaarddlabs/aiostreams-ios/altstore/altstore-tvos.json
+https://raw.githubusercontent.com/jinnbuttcheeks/aiostreams-ios/altstore/altstore-tvos.json
 ```
 
 The IPA is unsigned. Sign it when you install it with AltStore, SideStore, Sideloadly, or your own developer certificate. With a free Apple ID, apps expire after 7 days and must be refreshed.
