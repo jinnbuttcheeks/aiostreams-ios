@@ -1,0 +1,70 @@
+{
+  "name": "AIOStreams for Apple TV",
+  "identifier": "io.github.aiostreams-ios.tv",
+  "subtitle": "An unofficial Apple TV app for AIOStreams.",
+  "website": "https://github.com/jinnbuttcheeks/aiostreams-ios",
+  "iconURL": "https://raw.githubusercontent.com/jinnbuttcheeks/aiostreams-ios/main/AIOStreams/Assets.xcassets/AppIcon.appiconset/icon-1024.png",
+  "tintColor": "6152DF",
+  "apps": [
+    {
+      "name": "AIOStreams",
+      "bundleIdentifier": "io.github.aiostreams-ios.tv",
+      "developerName": "aiostreams-ios",
+      "subtitle": "Your AIOStreams server, played through AetherEngine.",
+      "localizedDescription": "An unofficial native Apple TV app for AIOStreams, built to look and work like the official apps, played through AetherEngine: HDR10, HDR10+, Dolby Vision and Atmos, Live TV with a guide and catch-up, watch parties, Top Shelf and more. Not affiliated with AIOStreams or AetherEngine.",
+      "iconURL": "https://raw.githubusercontent.com/jinnbuttcheeks/aiostreams-ios/main/AIOStreams/Assets.xcassets/AppIcon.appiconset/icon-1024.png",
+      "tintColor": "6152DF",
+      "category": "entertainment",
+      "screenshots": [
+        "https://raw.githubusercontent.com/jinnbuttcheeks/aiostreams-ios/main/docs/screenshots/tv-home.jpg",
+        "https://raw.githubusercontent.com/jinnbuttcheeks/aiostreams-ios/main/docs/screenshots/tv-show.jpg",
+        "https://raw.githubusercontent.com/jinnbuttcheeks/aiostreams-ios/main/docs/screenshots/tv-movie.jpg",
+        "https://raw.githubusercontent.com/jinnbuttcheeks/aiostreams-ios/main/docs/screenshots/tv-player.jpg"
+      ],
+      "versions": [
+        {
+          "version": "0.8.7",
+          "date": "2026-11-28T08:02:04Z",
+          "localizedDescription": "Unsigned IPAs. Sign them when you install them.",
+          "downloadURL": "https://github.com/jinnbuttcheeks/aiostreams-ios/releases/download/v0.8.7/AIOStreams-tvOS.ipa",
+          "size": 14082572,
+          "minOSVersion": "18.0",
+          "sha256": "81878cc70a99564c6731b7d10042e5efffd14c4eac844eb04be8b023b6bfb29f"
+        },
+        {
+          "version": "0.7.3",
+          "date": "2026-11-20T11:45:38Z",
+          "localizedDescription": "Full Changelog: https://github.com/jinnbuttcheeks/aiostreams-ios/compare/v0.5.6...v0.7.3",
+          "downloadURL": "https://github.com/jinnbuttcheeks/aiostreams-ios/releases/download/v0.7.3/AIOStreams-tvOS.ipa",
+          "size": 12962146,
+          "minOSVersion": "18.0"
+        },
+        {
+          "version": "0.5.6",
+          "date": "2026-11-15T22:47:08Z",
+          "localizedDescription": "Unsigned IPAs. Sign them when you install them.",
+          "downloadURL": "https://github.com/jinnbuttcheeks/aiostreams-ios/releases/download/v0.5.6/AIOStreams-tvOS.ipa",
+          "size": 12504158,
+          "minOSVersion": "18.0"
+        },
+        {
+          "version": "0.5.5",
+          "date": "2026-11-15T21:42:19Z",
+          "localizedDescription": "Unsigned IPAs. Sign them when you install them.",
+          "downloadURL": "https://github.com/jinnbuttcheeks/aiostreams-ios/releases/download/v0.5.5/AIOStreams-tvOS.ipa",
+          "size": 12504153,
+          "minOSVersion": "18.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [
+          "com.apple.security.application-groups"
+        ],
+        "privacy": {
+          "NSLocalNetworkUsageDescription": "AIOStreams connects to your server and streams on your local network."
+        }
+      }
+    }
+  ],
+  "news": []
+}
